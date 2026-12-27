@@ -1,71 +1,76 @@
-# RootSweep v1.0.0
+<div align="center">
+
+# RootSweep
 
 **When your `C:` drive is maxed out—even after you've uninstalled everything you can.**
 
-**RootSweep** is a fast, non-destructive Windows `C:` drive storage orchestrator, diagnostic scanner, and NTFS Directory Junction pipeline. It uncovers hidden gigabytes that standard uninstallers and Windows Storage Settings miss—orphaned `AppData` & `ProgramData` leftovers, bloated GPU shader caches, mod manager download archives, dormant installers, and duplicate files—while keeping **you** in 100% control of what gets recycled or relocated.
+Free, open-source Windows 10/11 storage cleaner and **NTFS Directory Junction** offloader built to reclaim gigabytes from hidden app leftovers, shader caches, orphaned installers, and heavy AI/media folders—without breaking the apps or games that use them.
 
-[![Latest Release](https://img.shields.io/github/v/release/R4veZer0/RootSweep?label=Download%20Latest&style=for-the-badge)](https://github.com/R4veZer0/RootSweep/releases/latest)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge&logo=windows)](https://github.com/R4veZer0/RootSweep/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/R4veZer0/RootSweep?style=flat-square&label=release&color=10b981&cacheSeconds=300)](https://github.com/R4veZer0/RootSweep/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/R4veZer0/RootSweep/total?style=flat-square&label=downloads&color=3b82f6&cacheSeconds=300)](https://github.com/R4veZer0/RootSweep/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011%20(64--bit)-0078D4?style=flat-square&logo=windows&logoColor=white)](#installation--updating)
+[![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](#building-from-source)
+
+[Features](#key-features) • [How Offloading Works](#how-directory-junction-offloading-works) • [Safety Guardrails](#safety-guardrails--privacy) • [Install](#installation--updating) • [Quick Start](#quick-start) • [Build from Source](#building-from-source) • [FAQ](#faq--troubleshooting)
+
+</div>
 
 ---
 
-## Key Features in v1.0.0
+## Why RootSweep?
+
+Traditional disk cleaners focus on small browser cookies and temp logs while leaving the multi-gigabyte culprits untouched—or worse, offering only deletion. RootSweep targets modern Windows workloads and adds transparent storage offloading alongside non-destructive cleanup.
+
+| Capability | Typical Legacy Cleaners | RootSweep v1.0.0 |
+| :--- | :--- | :--- |
+| **Heavy folder handling** | Delete only (forces redownloads) | **Recycle OR offload via NTFS Junction (`mklink /J`)** |
+| **Modern workloads** | Focuses on browser temp files | Targets **AI models** (`HuggingFace`, `Ollama`, `CUDA`, `PyTorch`), game caches, mod staging, orphaned installers & dormant media |
+| **Visual discovery** | Flat text lists | **Category-coded Treemap + Diagnostic Table + Slide-Over Inspector** |
+| **Rollback & visibility** | Hard to track what changed | **Persistent `junction_ledger.json`** with live health checks & 1-click restore |
+| **Locked file handling** | Generic "file in use" failure | Native **Restart Manager (`rstrtmgr.dll`)** lock lookup + Force Unblock |
+| **Game save safety** | Minimal or manual exclusions | **Shallow save-game heuristics** covering Telltale, modern engines & emulators |
+| **OneDrive placeholders** | Can trigger unwanted downloads | **Cloud-only placeholder guardrail** skips online-only files |
+| **Telemetry / upsells** | Often ad-supported or bundled | **Local & offline** (no telemetry; optional GitHub update check only) |
+
+---
+
+## Key Features
 
 ### 1. Flexible Dual-Drive NTFS Pipeline & Live Projections
-- **Source (`C:`) Capacity Ring Gauge**: Real-time SVG capacity gauge showing used/free capacity and projected space reclaimed by your current selection.
-- **Target NTFS Volume Selector**: Automatically detects all mounted, writable NTFS secondary drives (`D:\`, `E:\`, etc.) and displays live **Projections** (`C:` space freed vs. target drive space used).
-- **External Target Drive Offline Watchdog**: Safely handles disconnected external USB drives with an inline **`⚠️ Target Drive Offline`** status badge instead of raising filesystem errors.
+* **Source (`C:`) Capacity Ring Gauge:** Real-time ring gauge tracking used/free space plus projected space reclaimed by your current selection.
+* **Writable NTFS Target Selector:** Queries mounted Windows volumes (`GetVolumeInformationW`) and lists writable NTFS secondary drives (`D:`, `E:`, external SSDs, etc.) with volume labels, filesystem info, and free capacity.
+* **Live Projected Free Space:** Toggling checkboxes updates projected `C:` space freed and target-drive intake meters before anything is moved.
+* **Custom Offload Paths:** Choose or browse your default offload root folder per target volume via **Custom Paths / Advanced Mounts**.
+* **External Drive Offline Watchdog:** Gracefully flags disconnected USB/external drives with an inline `Target Drive Offline` status in the pipeline header and **Relocated Links** tab instead of throwing unhandled I/O exceptions.
 
-### 2. Three-Pane Orchestrator Workspace
-- **35% Visual Treemap Canvas**: Sub-100ms rounded-block treemap with category-coded gradients (AI & App Leftovers, Games & Mod Staging, Media & Large Files, Temp & Caches), hover tooltips, and automatic label suppression on small blocks (`< 60x40px`).
-- **40% / 65% Diagnostic Table**: Clean, searchable, sortable findings table with inline **`Relocate to D:`** and **`Inspect`** actions. Collapsing the Inspector Drawer via `[✕]` or `Escape` expands the table smoothly to `65%`.
-- **25% Slide-Over Inspector Drawer**: Displays the full path with 1-click Windows Explorer reveal, **Save Guard** status, plain-English safety explanation, interactive subfolder drill-down, live Windows Restart Manager (`rstrtmgr.dll`) process lock detection with **Force Unblock**, and direct action buttons.
+### 2. Three-Pane 4K Orchestrator Workspace
+* **35% Visual Treemap Canvas (`<100 ms` engine):** Interactive squarified map with **`[Split]`**, **`[Expand]`**, and **`[Hide]`** modes, rich hover tooltips, automatic label suppression below `60×40 px`, and two-way highlight sync with the table:
+  * **Purple (`#a855f7`):** AI models (`HuggingFace`, `Ollama`, `CUDA`, `PyTorch`), dev caches, and orphaned app leftovers.
+  * **Blue (`#3b82f6`):** Media captures, games, mod staging (`Steam`, `Vortex`), large dormant files, and duplicates.
+  * **Green (`#10b981`):** Temp folders and safe quick-clean caches.
+* **40% / 65% Diagnostic Table:** Searchable, sortable findings list with inline status badges and actions. Collapsing the Inspector Drawer expands the table smoothly to 65% width for longer paths and reasons.
+* **25% Slide-Over Inspector Drawer (`380px` → `550px` on 4K):** Closes cleanly with **`[✕]`** or **`Escape`**. Displays the full path, one-click Explorer reveal, Save Guard status, plain-English diagnostic reasoning, inline media preview, interactive subfolder drill-down, live Restart Manager (`rstrtmgr.dll`) lock check with **Force Unblock**, and direct action buttons.
+* **Native 4K High-DPI Scaling:** Enables Windows Per-Monitor V2 DPI awareness (`SetProcessDpiAwarenessContext(-4)`) on startup for sharp rendering across 1080p, 1440p, and 4K displays.
+* **Streamlined Telemetry & Dual-Action Bottom Bar:** Displays *Potential Recovery*, *Safe Quick-Clean*, and *Windows Recycle Bin* metrics alongside dedicated **Clean & Recycle Selection** and **Offload Selection via Junction** batch buttons.
 
 ### 3. Zero-Breakage Directory Junction Offloads (`mklink /J`) & Rollback Ledger
-- Move large folders (Steam games, Vortex mod archives, AI model caches, etc.) off `C:` onto any writable NTFS target drive while leaving a transparent **Windows Directory Junction** at the original `C:` path.
-- Every relocation is recorded in `junction_ledger.json` and surfaced in the **Relocated Links (`C: → D:`)** tab for 1-click rollback back to `C:`.
+* Move bulky folders off `C:` onto any writable NTFS drive while leaving a transparent Windows Directory Junction at the original path so existing launchers, scripts, and AI tools continue reading the files normally.
+* Every relocation is recorded in **`junction_ledger.json`** and surfaced in the **Relocated Links (`C: → D:`)** tab with live link status, space saved on `C:`, and a one-click **Restore Back to C:** action (verifies free space on `C:`, removes the reparse point, moves files back with automatic junction rollback if interrupted, and cleans up the target copy).
 
-### 4. Expanded Save-Game Heuristic Guardrail
-- Shallow, sub-second directory inspection (`max_depth <= 2`) protects story choices, modern game engines, and emulator saves:
-  - **Exact Filenames**: `prefs.prop`, `sync.dat`, `savedata.bin`, `metadata.9.json`
-  - **Extensions**: `*.asav` (Unreal Engine), `*.sl3`, `*.co2` (FromSoftware), `*.srm`, `*.state*`, `*.savestate`, `*.mcd`, `*.mcr`, `*.gci`, `*.ps2` (Emulators), `*.sav`, `*.save`, `*.slot`
-  - **Filename Patterns**: `*.dlog`, `*.save.bak`, `*.sav.bak`, `save_*`, `savedata*`, `savegame*`
-  - **Folder Path Tokens**: `telltale games`, `saved games`, `savegames`, `savedata`, `saves`, `\remote\`
-- Matching folders are flagged with **`💾 Contains Game Saves`** (`Caution`) and excluded from auto-selection.
-
-### 5. Pre-Flight Confirmation Modals & Non-Destructive Cleanup
-- **Clean & Recycle Selection**: Displays a pre-flight summary of item count and total space to reclaim, routing all deletions safely to the **Windows Recycle Bin** (`SHFileOperationW` with `FOF_ALLOWUNDO`).
-- **Offload Selection via Junction**: Displays exact `C:` source → target NTFS destination path mappings and confirms rollback logging to `junction_ledger.json`.
-- **OneDrive Cloud Guardrail**: Skips OneDrive/cloud-only placeholder attributes so scans never trigger unwanted cloud downloads.
-
-### 6. Built-In GitHub Auto-Updater (with Bundled `certifi` CA Store)
-- Checks `R4veZer0/RootSweep` Releases using an explicit `ssl.create_default_context(cafile=certifi.where())` context with bundled `cacert.pem` so update checks and 1-click installs work reliably on fresh Windows client PCs.
+### 4. Built-In GitHub Auto-Updater (Bundled `certifi` CA Store)
+* Checks GitHub Releases using an explicit TLS/SSL context loaded with `certifi`'s bundled `cacert.pem`, avoiding `CERTIFICATE_VERIFY_FAILED` errors on fresh Windows machines without pre-cached GitHub intermediate certificates.
+* Downloads **`RootSweep_Setup.exe`** and upgrades existing installs in place.
 
 ---
 
-## Installation & Updating
+## How Directory Junction Offloading Works
 
-1. Go to the [**Releases**](https://github.com/R4veZer0/RootSweep/releases/latest) page and download **`RootSweep_Setup.exe`**.
-2. Run **`RootSweep_Setup.exe`**:
-   - **New Users**: Installs RootSweep v1.0.0 and creates Desktop & Start Menu shortcuts.
-   - **Existing Users**: Automatically detects your existing installation and upgrades it in-place while preserving `junction_ledger.json`.
-
----
-
-## Building from Source (Developers)
-
-Requirements: Windows 10/11, Python 3.11+, `pyinstaller`, `pywebview`, `certifi`, and Inno Setup 6.
-
-```powershell
-# Run directly in development mode
-python app.py
-
-# Build standalone desktop app + official Windows Installer (RootSweep_Setup.exe)
-python build_release.py
-```
-
----
-
-## Safety & Privacy
-- **100% Local & Offline**: RootSweep runs entirely on your machine. No telemetry, file lists, or analytics ever leave your PC (the only optional network call is checking GitHub Releases for updates).
-- **Hardcoded OS Guardrails**: Core system roots (`C:\Windows`, `C:\Program Files`, `C:\Users`, top-level `AppData`) are strictly protected and cannot be deleted or relocated.
+```text
+  Before Offload                              After Offload (RootSweep)
+  ──────────────────────────────              ──────────────────────────────────────────
+  C:\Users\You\.cache\huggingface (5.8 GB)    C:\Users\You\.cache\huggingface
+    └── eats space on C:                        └── [Directory Junction] ───┐
+                                                                            ▼
+                                              D:\RootSweep_Offload\huggingface (5.8 GB)
+                                                └── actual files live here; apps keep
+                                                    working at the original C: path!
