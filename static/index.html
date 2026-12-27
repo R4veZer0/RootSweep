@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RootSweep v1.0.0 — Active Storage &amp; NTFS Pipeline Orchestrator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Header Bar (Matches Mockup) -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+        </div>
+        <div class="brand-title-row">
+          <h1>RootSweep <span id="appVersionBadge" class="version-inline">v1.0.0</span> <span class="title-dash">—</span> <span class="title-sub">Active Storage &amp; NTFS Pipeline Orchestrator</span></h1>
+          <span class="title-pipe">|</span>
+          <span class="repo-tag">R4veZer0 / <strong>RootSweep</strong></span>
+        </div>
+      </div>
+
+      <div class="scan-controls">
+        <button id="checkUpdateBtn" class="update-pill-btn" title="Check GitHub (R4veZer0/RootSweep) for newer versions">
+          <span class="update-dot"></span>
+          <span id="checkUpdateText">v1.0.0 Production Build — Check Updates</span>
+        </button>
+
+        <div class="control-group" title="Minimum Folder/File Size Filter">
+          <label for="minSizeSelect">Min Size</label>
+          <select id="minSizeSelect">
+            <option value="5">5 MB+</option>
+            <option value="15" selected>15 MB+</option>
+            <option value="50">50 MB+</option>
+            <option value="100">100 MB+</option>
+          </select>
+        </div>
+
+        <div class="control-group" title="Dormant Inactivity Filter">
+          <label for="dormantDaysSelect">Dormant</label>
+          <select id="dormantDaysSelect">
+            <option value="30">30+ Days</option>
+            <option value="60" selected>60+ Days</option>
+            <option value="90">90+ Days</option>
+            <option value="180">180+ Days</option>
+          </select>
+        </div>
+
+        <button id="rescanBtn" class="btn btn-primary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 21h5v-5"></path>
+          </svg>
+          <span>Scan C: Drive</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. Dual-Drive Pipeline Header (Source C: ===> Dotted Bridge ===> Target D: + Projections) -->
+    <section class="pipeline-header-grid">
+      <!-- Left Card: Flexible Dual-Drive NTFS Pipeline + Source Local Disk (C:) + Glowing Ring Gauge -->
+      <div class="card pipeline-drive-card source-drive-card">
+        <div class="source-card-split">
+          <div class="source-intro-col">
+            <div class="pipeline-intro-title">Flexible Dual-Drive<br />NTFS Pipeline</div>
+            <p class="pipeline-intro-sub">Large top cards connect via<br />a dotted Junction Pipeline</p>
+            <span id="driveStatusBadge" class="status-pill healthy" style="margin-top:8px; align-self:flex-start;">Healthy</span>
+          </div>
+
+          <div class="source-vertical-sep"></div>
+
+          <div class="source-main-col">
+            <div class="source-text-wrap">
+              <span class="eyebrow">SOURCE — LOCAL DISK (C:)</span>
+              <h2 id="driveUsageTitle">Scanning Drive...</h2>
+              <div class="source-pct-sub" id="driveUsedPctSub">--% Full</div>
+              <div class="drive-meter-bar" style="margin-top:8px;">
+                <div id="driveUsedBar" class="drive-meter-used" style="width: 0%"></div>
+                <div id="driveReclaimBar" class="drive-meter-reclaim" style="width: 0%" title="Selected for recovery"></div>
+              </div>
+              <div class="drive-mini-meta">
+                Used: <strong id="driveUsedText">--</strong> • Free: <strong id="driveFreeText">--</strong> • Marked: <strong id="driveMarkedText" style="color:var(--safe-green);">0 B</strong>
+              </div>
+            </div>
+
+            <div class="source-ring-gauge" title="Local Disk (C:) Capacity Gauge">
+              <svg width="82" height="82" viewBox="0 0 82 82">
+                <circle class="ring-bg" cx="41" cy="41" r="33" fill="none" stroke-width="7"></circle>
+                <circle id="sourceDriveRingFill" class="ring-fill" cx="41" cy="41" r="33" fill="none" stroke-width="7" stroke-dasharray="207.35" stroke-dashoffset="207.35"></circle>
+              </svg>
+              <span id="sourceDriveRingPct" class="ring-pct-text">--%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Dotted Line + Directory Junctions & Offloads Card + Dotted Line -->
+      <div class="pipeline-bridge-wrap">
+        <div class="pipeline-dotted-wing"></div>
+        <div class="pipeline-connector">
+          <div class="pipeline-badge-top">DIRECTORY JUNCTIONS &amp; OFFLOADS</div>
+          <div class="pipeline-chevrons-row">
+            <span class="chevron-glow">&raquo;&raquo;&raquo;</span>
+            <span class="pipeline-links-stat">
+              <strong id="pipelineActiveCount">0 Links</strong> • <strong id="pipelineSavedSize">0 B Saved</strong>
+            </span>
+            <span class="chevron-glow">&raquo;&raquo;&raquo;</span>
+          </div>
+          <div class="pipeline-anim-sub">Animated data movement</div>
+          <div id="pipelineOfflineWatchdog" class="offline-watchdog-badge hidden">
+            ⚠️ Target Drive Offline
+          </div>
+        </div>
+        <div class="pipeline-dotted-wing"></div>
+      </div>
+
+      <!-- Right Card: Target Drive + Live Projections Column -->
+      <div class="card pipeline-drive-card target-drive-card">
+        <div class="target-card-split">
+          <div class="target-main-col">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="eyebrow" id="targetDriveEyebrow">TARGET — SECONDARY DRIVE (D:) (NTFS)</span>
+              <span class="status-pill healthy" id="targetDriveBadge">Ready</span>
+            </div>
+            <h2 id="targetDriveTitle">Detecting Target Drive...</h2>
+            <div class="target-pct-sub" id="targetDriveUsedPctSub">--% Used</div>
+
+            <div class="drive-meter-bar" style="margin: 6px 0 8px;">
+              <div id="targetDriveUsedBar" class="drive-meter-target" style="width: 0%"></div>
+              <div id="targetDriveProjectedBar" class="drive-meter-projected" style="width: 0%" title="Projected space occupied by selected folder offloads"></div>
+            </div>
+
+            <div class="target-select-row">
+              <select id="targetDriveSelect" class="target-drive-select" title="Select Writable NTFS Target Drive">
+                <option value="D:\">D:\ (NTFS)</option>
+              </select>
+              <button type="button" id="toggleAdvancedMountsBtn" class="subtle-mounts-toggle" title="Configure Custom Offload Path">
+                ⚙️ Path
+              </button>
+            </div>
+          </div>
+
+          <div class="source-vertical-sep"></div>
+
+          <div class="target-projections-col">
+            <div class="projections-title">Projections</div>
+            <div class="proj-line">
+              C: <strong id="projCDeltaText" class="proj-pos">+0 B</strong> Projected (Selected)
+            </div>
+            <div class="proj-amp">&amp;</div>
+            <div class="proj-line">
+              <span id="projTargetLetter">D:</span> <strong id="projDDeltaText" class="proj-neg">-0 B</strong> Projected (Relocated)
+            </div>
+            <div class="proj-free-summary">
+              Est. C: Free: <strong id="driveProjectedFreeText" style="color:#34d399;">--</strong> | <span id="projTargetFreeLabel">D:</span> Free: <strong id="targetDriveProjectedText" style="color:#60a5fa;">--</strong>
+            </div>
+            <!-- Hidden legacy spans kept for JS compatibility -->
+            <span id="targetDriveFreeText" class="hidden">--</span>
+            <span id="targetDriveTotalText" class="hidden">--</span>
+          </div>
+        </div>
+
+        <!-- Expandable Advanced Mounts Drawer inside Right Card -->
+        <div id="advancedMountsDrawer" class="advanced-mounts-drawer hidden">
+          <div class="mounts-row">
+            <label for="defaultPipelinePathInput">Default Offload Root Path:</label>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <input type="text" id="defaultPipelinePathInput" value="D:\C_Drive_Relocated" class="mounts-input" />
+              <button type="button" id="pickDefaultMountBtn" class="btn btn-xs btn-ghost">Browse...</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Three-Pill Horizontal Telemetry Strip (Matches Mockup Banners) -->
+    <section class="telemetry-banners-grid">
+      <!-- Banner 1: Potential Recovery (Ice/Blue Pill) -->
+      <div class="telemetry-pill pill-recovery">
+        <div class="tpill-left">
+          <span class="tpill-label">POTENTIAL RECOVERY:</span>
+          <span class="tpill-sub">(<span id="totalFoundCount">0</span> items)</span>
+        </div>
+        <strong class="tpill-value" id="totalFoundSize">--</strong>
+      </div>
+
+      <!-- Banner 2: Safe Quick-Clean Cache (Emerald Green Pill) -->
+      <div class="telemetry-pill pill-safe-cache">
+        <div class="tpill-left">
+          <span class="tpill-label">SAFE QUICK-CLEAN CACHE:</span>
+          <div class="tpill-mini-btns">
+            <button id="selectAllSafeBtn" class="tpill-action-btn" title="Select all Safe-to-Clean caches">Auto-Mark</button>
+            <button id="clearSelectionBtn" class="tpill-action-btn" title="Deselect all items">Unmark</button>
+          </div>
+        </div>
+        <strong class="tpill-value" id="safeFoundSize">--</strong>
+      </div>
+
+      <!-- Banner 3: Windows Recycle Bin (Warm Neutral Sand Pill) -->
+      <div class="telemetry-pill pill-recycle-bin">
+        <div class="tpill-left">
+          <span class="tpill-label">WINDOWS RECYCLE BIN: <strong id="recycleBinSize">0 B</strong></span>
+          <span class="tpill-sub" id="recycleBinCount">(0 items)</span>
+        </div>
+        <div class="tpill-right-btns">
+          <button id="openRecycleBinBtn" class="tpill-light-btn" title="Open Windows Recycle Bin">Open</button>
+          <button id="emptyRecycleBinBtn" class="tpill-empty-btn">Empty</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Category Pill Tabs & Search Bar on a Single Streamlined Row -->
+    <section class="toolbar-section">
+      <div class="category-tabs" id="categoryTabs">
+        <button class="tab-btn active" data-cat="all">
+          All Findings (<span id="badgeAll">0</span>)
+        </button>
+        <button class="tab-btn" data-cat="games_mods">
+          Games &amp; Mod Staging (<span id="badgeGames">0</span>)
+        </button>
+        <button class="tab-btn" data-cat="orphaned_leftovers">
+          Orphaned App Leftovers (<span id="badgeOrphans">0</span>)
+        </button>
+        <button class="tab-btn" data-cat="space_hogs">
+          Hidden Caches &amp; Temp (<span id="badgeHogs">0</span>)
+        </button>
+        <button class="tab-btn" data-cat="large_dormant">
+          Large &amp; Dormant Files (<span id="badgeLarge">0</span>)
+        </button>
+        <button class="tab-btn" data-cat="duplicates">
+          Duplicates (<span id="badgeDuplicates">0</span>)
+        </button>
+        <button class="tab-btn" data-cat="junctions">
+          Relocated Links (C: → D:) (<span id="badgeJunctions">0</span>)
+          <span id="junctionTabHealthDot" class="tab-health-pill"><i class="health-dot"></i> <span id="junctionTabHealthText">Healthy</span></span>
+        </button>
+        <button class="tab-btn" data-cat="system_insights">
+          OS Storage Insights (<span id="badgeInsights">0</span>)
+        </button>
+      </div>
+
+      <div class="filter-controls" id="filterControls">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search &amp; filter..." />
+        </div>
+
+        <select id="safetyFilter" title="Filter by Safety Level">
+          <option value="all">All Safety</option>
+          <option value="safe">Safe (Green)</option>
+          <option value="review">Review (Amber)</option>
+          <option value="caution">Caution / Saves</option>
+        </select>
+
+        <select id="sortSelect" title="Sort Order">
+          <option value="size_desc">Largest First</option>
+          <option value="days_desc">Oldest First</option>
+          <option value="name_asc">Name (A-Z)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- 4. Main Workspace Area: 35% Visual Treemap | 40% Diagnostic Table | 25% Inspector Drawer -->
+    <main class="results-container">
+      <!-- Loading Overlay with Live Progress Bar & Percentage -->
+      <div id="loadingState" class="state-box">
+        <div class="progress-ring-wrap">
+          <div class="spinner"></div>
+          <span id="scanPercentText" class="progress-pct-badge">0%</span>
+        </div>
+        <h3 id="scanStageTitle">Analyzing C: Drive Storage &amp; Registry...</h3>
+        <div class="scan-progress-bar-outer">
+          <div id="scanProgressBarFill" class="scan-progress-bar-fill" style="width: 5%"></div>
+        </div>
+        <p id="scanDetailText" class="scan-detail-text">Preparing multi-stage parallel disk &amp; registry analyzer...</p>
+      </div>
+
+      <!-- Three-Column Docked Workspace (35% Treemap / 40% Table / 25% Inspector Drawer; expands Table to 65% when Drawer closed) -->
+      <div id="splitWorkspace" class="split-workspace hidden">
+        <!-- Left Pane (35%): Interactive Visual Treemap Canvas -->
+        <aside id="treemapPanel" class="treemap-panel card">
+          <div class="treemap-header">
+            <div class="pane-title-group">
+              <span class="pane-eyebrow">35% Visual Treemap Canvas</span>
+              <span id="treemapRenderPerf" class="perf-tag">0ms</span>
+            </div>
+            <div class="treemap-mode-group" id="treemapModeGroup">
+              <button type="button" class="tmode-link active" data-mode="split" title="Side-by-Side Split View">
+                ◫ Split
+              </button>
+              <span class="mode-dot">•</span>
+              <button type="button" class="tmode-link" data-mode="expanded" title="Expand Treemap Full Width">
+                ⤢ Expand
+              </button>
+              <span class="mode-dot">•</span>
+              <button type="button" class="tmode-link" data-mode="collapsed" title="Collapse Treemap">
+                ▬ Hide
+              </button>
+            </div>
+          </div>
+
+          <div id="treemapBodyWrap">
+            <div class="treemap-canvas-wrap" id="treemapCanvasWrap">
+              <canvas id="treemapCanvas"></canvas>
+              <div id="treemapTooltip" class="treemap-tooltip hidden"></div>
+              <div id="treemapHoverBar" class="treemap-hover-bar">
+                Hover over any block to preview path &amp; size — Click to select &amp; open Inspector Drawer
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Pane (40% when Drawer open, 65% when Drawer closed): Main Diagnostic Table -->
+        <section id="itemsTableWrap" class="table-wrap card">
+          <div class="table-pane-header">
+            <span class="pane-eyebrow" id="tableProportionLabel">40% Diagnostic Table</span>
+            <h3 class="table-pane-title" id="tableCategoryHeading">Storage Hogs</h3>
+          </div>
+          <div class="table-scroll-box">
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th class="col-check">
+                    <input type="checkbox" id="toggleVisibleCheck" title="Mark/Unmark visible items" />
+                  </th>
+                  <th class="col-item">Storage Name</th>
+                  <th class="col-cat">Category</th>
+                  <th class="col-age">Last Active</th>
+                  <th class="col-size">Size</th>
+                  <th class="col-actions">Highlight</th>
+                </tr>
+              </thead>
+              <tbody id="itemsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Right Pane (25%): Slide-Over / Docked Inspector Drawer -->
+        <aside id="inspectorDrawer" class="inspector-drawer card">
+          <div class="drawer-header">
+            <div style="min-width:0; flex:1;">
+              <h3 id="drawerItemTitle">Select an Item</h3>
+              <div class="drawer-path-inline">
+                <code id="drawerFullPath">C:\...</code>
+                <span>&amp;</span>
+                <button id="drawerRevealBtn" class="drawer-inline-link" title="Highlight in Windows Explorer">Windows Explorer reveal</button>
+              </div>
+            </div>
+            <button id="closeDrawerBtn" class="drawer-close-x" title="Close Inspector Drawer (Esc)">✕</button>
+          </div>
+
+          <div class="drawer-body">
+            <!-- Save Guard & Size Two-Column Status Row -->
+            <div class="drawer-guard-grid">
+              <div class="guard-col">
+                <div class="guard-label">Save Guard: <strong id="drawerSaveGuardTitle" style="color:var(--safe-green);">Safe to Move</strong></div>
+                <div style="margin-top:4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span id="drawerSafetyBadge" class="safety-badge safety-safe">● Safe</span>
+                  <span id="drawerCategoryBadge" class="subcat-tag">Category</span>
+                </div>
+              </div>
+              <div class="guard-col guard-col-right">
+                <div class="guard-label">Size:</div>
+                <div id="drawerSizeBadge" class="guard-size-val">0 B</div>
+                <div id="drawerAgeBadge" class="guard-age-sub">0d inactive</div>
+              </div>
+            </div>
+
+            <!-- Plain-English Explanation -->
+            <p id="drawerReasonText" class="drawer-explanation">--</p>
+
+            <!-- Optional Scrubbable Media Thumbnail (Image or Video) -->
+            <div id="drawerMediaBox" class="drawer-media-box hidden">
+              <div class="drawer-Subheader">MEDIA PREVIEW</div>
+              <div id="drawerMediaContainer"></div>
+            </div>
+
+            <!-- Interactive Subfolders Tree -->
+            <div class="drawer-tree-section">
+              <div class="drawer-Subheader" style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                <span>INTERACTIVE SUBFOLDERS</span>
+                <span id="drawerChildCount" style="color:var(--text-muted);">0 items</span>
+              </div>
+              <div id="drawerTreeList" class="drawer-tree-list"></div>
+              <div id="drawerHierarchyChain" class="hierarchy-chain" style="margin-top:6px;"></div>
+            </div>
+
+            <!-- Process Locks Check (rstrtmgr.dll) -->
+            <div class="drawer-locks-section">
+              <div class="guard-label" style="margin-bottom:5px;">Process Locks check:</div>
+              <div id="drawerLockStatusArea"></div>
+            </div>
+
+            <!-- Bottom Stacked Drawer Action Buttons (Matches Mockup) -->
+            <div class="drawer-bottom-buttons">
+              <button id="drawerRelocateBtn" class="drawer-action-btn primary-drawer-btn">
+                Relocate to D: via Junction
+              </button>
+              <button id="drawerCheckLocksBtn" class="drawer-action-btn">
+                Check Process Locks
+              </button>
+              <button id="drawerRecycleBtn" class="drawer-action-btn">
+                Recycle Item
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- OS Insights View -->
+      <div id="insightsWrap" class="insights-grid hidden"></div>
+
+      <!-- Relocated Junction Links Ledger View -->
+      <div id="junctionsWrap" class="insights-grid hidden"></div>
+    </main>
+
+    <!-- 5. Sticky Dual-Action Bottom Bar (Matches Mockup) -->
+    <footer class="action-dock">
+      <div class="dock-info">
+        <div class="dock-primary-text">
+          <strong id="selectedCountText">0 items</strong> selected
+          <span class="sep">•</span>
+          Est. Space reclaim/offload: <strong class="highlight-green" id="selectedSizeText">0 B</strong>
+        </div>
+      </div>
+
+      <div class="dock-buttons">
+        <button id="reviewQueueBtn" class="btn btn-clean-pill" disabled>
+          <span id="cleanBtnText">Clean &amp; Recycle Selection (0 B)</span>
+        </button>
+
+        <button id="offloadSelectionBtn" class="btn btn-offload-pill" disabled>
+          <span id="offloadBtnText">Offload Selection to D: via Junction</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Pre-Flight Confirmation Modal 1: Clean & Recycle Selection -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Pre-Flight Confirmation: Clean &amp; Recycle Selection</h3>
+        <button id="closeModalBtn" class="btn-icon">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">
+          You are about to clean <strong id="modalItemCount">0</strong> selected item(s) and reclaim <strong id="modalTotalSize" style="color:var(--safe-green);">0 B</strong> on Local Disk (C:).
+        </p>
+        <div class="preflight-safety-box">
+          <strong>♻️ Recycle Bin Safety Routing Confirmed:</strong> All selected files and folders are routed directly to the <strong>Windows Recycle Bin</strong> via <code>SHFileOperationW(FOF_ALLOWUNDO)</code> so they can be restored anytime if needed.
+        </div>
+        <div id="modalReviewWarning" class="alert-banner hidden">
+          <strong>Note:</strong> Your selection includes items marked <em>Review First</em> or <em>Caution</em>. Please verify below that you no longer need them.
+        </div>
+        <div class="modal-list" id="modalItemsList"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
+        <button id="confirmRecycleBtn" class="btn btn-clean-pill">
+          Confirm Clean
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pre-Flight Confirmation Modal 2: Offload Selection to Target via Junction -->
+  <div id="relocateModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="relocateModalTitle">Pre-Flight Confirmation: Offload Selection via Junction</h3>
+        <button id="closeRelocateModalBtn" class="btn-icon">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">
+          Offload <strong id="relocateFolderName">--</strong> (<strong id="relocateFolderSize" style="color:var(--safe-green)">--</strong>) from <code>C:\</code> to your selected NTFS target volume without breaking apps or games!
+        </p>
+        <div class="preflight-safety-box">
+          <strong>📒 Rollback Ledger Confirmed (<code>junction_ledger.json</code>):</strong> Every relocated folder is linked via a transparent Windows Directory Junction (<code>mklink /J</code>) at its original <code id="relocateSourcePath">--</code> path and logged to <code>junction_ledger.json</code> for 1-click rollback back to C:.
+        </div>
+
+        <div id="relocateBatchListWrap" style="margin-top: 12px;">
+          <label style="font-size: 0.8rem; font-weight: 700; display:block; margin-bottom:6px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em;">
+            Pre-Flight Mapping (Source C: Path → Target NTFS Destination Path):
+          </label>
+          <div id="relocateBatchList" class="modal-list" style="max-height: 170px;"></div>
+        </div>
+
+        <div id="relocatePresetWrap" style="margin-top: 14px;">
+          <label for="relocatePresetSelect" style="font-size: 0.84rem; font-weight: 600; display:block; margin-bottom:6px; color:var(--text-secondary);">
+            Quick Destination Presets (Auto-Detected on Target Volume):
+          </label>
+          <select id="relocatePresetSelect" class="full-select"></select>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label id="relocateCustomPathLabel" for="relocateCustomPathInput" style="font-size: 0.84rem; font-weight: 600; display:block; margin-bottom:6px; color:var(--text-secondary);">
+            Target NTFS Destination Path (Edit freely or click Browse):
+          </label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="relocateCustomPathInput" class="full-select" style="font-family: ui-monospace, Consolas, monospace; font-size:0.84rem;" placeholder="e.g. D:\C_Drive_Relocated" />
+            <button type="button" id="browseRelocateFolderBtn" class="btn btn-ghost" style="white-space:nowrap;">
+              Browse Folder...
+            </button>
+          </div>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:5px;">
+            Tip: If the destination directory does not exist yet on the target NTFS volume, it will be created automatically.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelRelocateBtn" class="btn btn-ghost">Cancel</button>
+        <button id="confirmRelocateBtn" class="btn btn-offload-pill">
+          Confirm Offload
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Who's Locking This? Process Inspector Modal (rstrtmgr.dll) -->
+  <div id="locksModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Who's Locking This Folder? (Windows Restart Manager)</h3>
+        <button id="closeLocksModalBtn" class="btn-icon">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">
+          Checking open file handles inside: <code id="locksTargetPath" style="color:#60a5fa; word-break:break-all;">--</code>
+        </p>
+        <div id="locksListContainer" class="modal-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelLocksModalBtn" class="btn btn-ghost">Close</button>
+        <button id="killAllLocksBtn" class="btn btn-caution-outline hidden">
+          Close Locking App(s) &amp; Unlock
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

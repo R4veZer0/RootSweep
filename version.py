@@ -1,0 +1,7 @@
+APP_NAME = "RootSweep"
+APP_VERSION = "1.0.0"
+APP_PUBLISHER = "R4veZer0"
+APP_DESCRIPTION = "C: Drive Space Recovery, Leftover Hunter & Smart Drive Relocator"
+GITHUB_REPO = "R4veZer0/RootSweep"
+GITHUB_RELEASES_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases"
+GITHUB_RELEASES_PAGE = f"https://github.com/{GITHUB_REPO}/releases"

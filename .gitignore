@@ -1,0 +1,19 @@
+# Python & PyInstaller build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+build/
+dist/
+*.spec
+*.exe
+
+# Local runtime state & user ledgers
+junction_ledger.json
+*.log
+*.tmp
+
+# IDE & OS metadata
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
